@@ -1,0 +1,11 @@
+src/SFML/Audio/CMakeFiles/sfml-audio.dir/SoundSource.cpp.o: \
+ /home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sfml-0.25.1/SFML/src/SFML/Audio/SoundSource.cpp \
+ /usr/include/stdc-predef.h \
+ /home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sfml-0.25.1/SFML/include/SFML/Audio/SoundSource.hpp \
+ /home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sfml-0.25.1/SFML/include/SFML/Audio/Export.hpp \
+ /home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sfml-0.25.1/SFML/include/SFML/Config.hpp \
+ /home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sfml-0.25.1/SFML/include/SFML/Audio/AlResource.hpp \
+ /home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sfml-0.25.1/SFML/include/SFML/System/Vector3.hpp \
+ /home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sfml-0.25.1/SFML/include/SFML/System/Vector3.inl \
+ /home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sfml-0.25.1/SFML/src/SFML/Audio/ALCheck.hpp \
+ /usr/include/AL/al.h /usr/include/AL/alc.h

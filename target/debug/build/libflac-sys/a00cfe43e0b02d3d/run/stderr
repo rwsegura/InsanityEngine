@@ -1,0 +1,30 @@
+running: cd "/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libflac-sys-0.3.4/ogg" "-B" "/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build" "-DBUILD_SHARED_LIBS=OFF" "-DINSTALL_DOCS=OFF" "-DINSTALL_PKG_CONFIG_MODULE=OFF" "-DINSTALL_CMAKE_PACKAGE_MODULE=OFF" "-DCMAKE_INSTALL_PREFIX=/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -march=x86-64 -w" "-DCMAKE_C_COMPILER=/usr/bin/cc" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -march=x86-64 -w" "-DCMAKE_CXX_COMPILER=/usr/bin/c++" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -march=x86-64 -w" "-DCMAKE_ASM_COMPILER=/usr/bin/cc" "-DCMAKE_BUILD_TYPE=Debug"
+CMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (unused-cli):
+  Manually-specified variables were not used by the project:
+
+    CMAKE_ASM_COMPILER
+    CMAKE_ASM_FLAGS
+    CMAKE_CXX_COMPILER
+    CMAKE_CXX_FLAGS
+
+
+running: cd "/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build" && LC_ALL="C" MAKEFLAGS="-j --jobserver-fds=3,5 --jobserver-auth=3,5" "cmake" "--build" "/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build" "--target" "install" "--config" "Debug"
+running: cd "/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/home/rednave/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libflac-sys-0.3.4/flac" "-B" "/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build" "-DBUILD_CXXLIBS=OFF" "-DBUILD_PROGRAMS=OFF" "-DBUILD_EXAMPLES=OFF" "-DBUILD_TESTING=OFF" "-DBUILD_DOCS=OFF" "-DINSTALL_MANPAGES=OFF" "-DINSTALL_PKGCONFIG_MODULES=OFF" "-DINSTALL_CMAKE_CONFIG_MODULE=OFF" "-DCMAKE_PREFIX_PATH=/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out" "-DWITH_OGG=ON" "-DCMAKE_INSTALL_PREFIX=/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -march=x86-64 -w" "-DCMAKE_C_COMPILER=/usr/bin/cc" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -march=x86-64 -w" "-DCMAKE_CXX_COMPILER=/usr/bin/c++" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -march=x86-64 -w" "-DCMAKE_ASM_COMPILER=/usr/bin/cc" "-DCMAKE_BUILD_TYPE=Debug"
+CMake Warning (unused-cli):
+  Manually-specified variables were not used by the project:
+
+    CMAKE_ASM_COMPILER
+    CMAKE_ASM_FLAGS
+
+
+running: cd "/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build" && LC_ALL="C" MAKEFLAGS="-j --jobserver-fds=3,5 --jobserver-auth=3,5" "cmake" "--build" "/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build" "--target" "FLAC" "--config" "Debug"

@@ -1,0 +1,12 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/rednave/code/InsanityEngine/target/debug/build/sfml/1a1cfcec9f9ec514/out/build/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/sfml/1a1cfcec9f9ec514/out/build/src/SFML/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/sfml/1a1cfcec9f9ec514/out/build/src/SFML/System/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/sfml/1a1cfcec9f9ec514/out/build/src/SFML/Window/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/sfml/1a1cfcec9f9ec514/out/build/src/SFML/Graphics/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/sfml/1a1cfcec9f9ec514/out/build/src/SFML/Audio/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

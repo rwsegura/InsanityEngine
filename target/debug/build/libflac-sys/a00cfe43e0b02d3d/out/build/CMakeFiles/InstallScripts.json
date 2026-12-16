@@ -1,0 +1,14 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build/src/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build/src/libFLAC/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build/src/share/replaygain_analysis/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build/src/share/replaygain_synthesis/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build/src/share/getopt/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build/src/share/utf8/cmake_install.cmake",
+		"/home/rednave/code/InsanityEngine/target/debug/build/libflac-sys/a00cfe43e0b02d3d/out/build/src/share/grabbag/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
