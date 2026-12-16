@@ -1,0 +1,93 @@
+{
+  "name": "Test Scene",
+  "game_objects": [
+    {
+      "name": "Test Object",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      "components": [
+        {
+          "type": "StaticGraphicsComponent",
+          "texture": "./resources/Test.png",
+          "rectX": 0,
+          "rectY": 0,
+          "rectW": 40,
+          "rectH": 40
+        },
+        {
+          "type": "PythonComponent",
+          "file": "TestComponent.py"
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "Test Object 2",
+      "transform": {
+        "position": {
+          "x": 100,
+          "y": 100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      "components": [
+        {
+          "type": "StaticGraphicsComponent",
+          "texture": "./resources/Test.png",
+          "rectX": 40,
+          "rectY": 0,
+          "rectW": 40,
+          "rectH": 40
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "Test Object 3",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      "components": [
+        {
+          "type": "StaticGraphicsComponent",
+          "texture": "./resources/Test.png",
+          "rectX": 160,
+          "rectY": 160,
+          "rectW": 40,
+          "rectH": 40
+        }
+      ],
+      "children": []
+    }
+  ]
+}
