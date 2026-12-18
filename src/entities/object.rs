@@ -63,23 +63,33 @@ impl GameObject {
     }
 
     // Update Functions
-    pub fn on_update(&self, api: &mut InsanityAPI) {
+    pub fn fixed_update(&self, api: &mut InsanityAPI, delta_seconds: f32) {
         for component in &self.components {
-            component.on_update(api, self);
+            component.fixed_update(api, self, delta_seconds);
         }
 
         for child in &self.children {
-            child.on_update(api);
+            child.fixed_update(api, delta_seconds);
         }
     }
 
-    pub fn on_late_update(&self, api: &mut InsanityAPI) {
+    pub fn on_update(&self, api: &mut InsanityAPI, delta_seconds: f32) {
         for component in &self.components {
-            component.on_late_update(api, self);
+            component.on_update(api, self, delta_seconds);
         }
 
         for child in &self.children {
-            child.on_late_update(api);
+            child.on_update(api, delta_seconds);
+        }
+    }
+
+    pub fn on_late_update(&self, api: &mut InsanityAPI, delta_seconds: f32) {
+        for component in &self.components {
+            component.on_late_update(api, self, delta_seconds);
+        }
+
+        for child in &self.children {
+            child.on_late_update(api, delta_seconds);
         }
     }
 }

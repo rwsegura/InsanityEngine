@@ -1,131 +1,115 @@
 use crate::utils::Vec2f;
-use sfml::window;
-use std::collections::HashMap;
+use ascending_graphics::winit::event::WindowEvent;
+use ascending_input::{Bindings, Button, InputHandler};
+use std::{collections::HashMap, time::Duration};
 
-#[derive(Clone, Copy, PartialEq)]
-enum InputStatus {
-    NONE = 0,
-    PRESSED = 1,
-}
-
-type KeyMap = HashMap<String, window::Key>;
-type MouseMap = HashMap<String, window::mouse::Button>;
-type InputStatusMap = HashMap<String, InputStatus>;
-
-#[derive(Clone)]
-struct InputState {
-    input_status_map: InputStatusMap,
-    mouse_position: Vec2f,
-}
-
-impl InputState {
-    pub fn new() -> InputState {
-        InputState {
-            input_status_map: InputStatusMap::new(),
-            mouse_position: Vec2f::new(0.0, 0.0),
-        }
-    }
-
-    pub fn update_with_map(&mut self, name_code_map: &KeyMap, name_mouse_map: &MouseMap) {
-        for (input_name, key_code) in name_code_map {
-            if key_code.is_pressed() {
-                self.input_status_map
-                    .insert(input_name.clone(), InputStatus::PRESSED);
-            } else {
-                self.input_status_map
-                    .insert(input_name.clone(), InputStatus::NONE);
-            }
-        }
-
-        for (input_name, mouse_code) in name_mouse_map {
-            if mouse_code.is_pressed() {
-                self.input_status_map
-                    .insert(input_name.clone(), InputStatus::PRESSED);
-            } else {
-                self.input_status_map
-                    .insert(input_name.clone(), InputStatus::NONE);
-            }
-        }
-
-        let mouse_position = window::mouse::desktop_position();
-        self.mouse_position = Vec2f::new(mouse_position.x as f32, mouse_position.y as f32);
-    }
-
-    pub fn get_input_status_for_key(&self, input_name: String) -> InputStatus {
-        let status = self.input_status_map.get(&*input_name).unwrap();
-        return *status;
-    }
-
-    pub fn get_mouse_position(&self) -> Vec2f {
-        self.mouse_position.clone()
-    }
+#[derive(Default)]
+struct Binding {
+    previous: bool,
+    current: bool,
 }
 
 pub struct InputController {
-    key_code_map: KeyMap,
-    mouse_code_map: MouseMap,
-    current_state: InputState,
-    previous_state: InputState,
+    handler: InputHandler<String, String>,
+    buttons: HashMap<String, (Button, Binding)>,
 }
 
 impl InputController {
-    pub fn new(key_code_map: KeyMap, mouse_code_map: MouseMap) -> InputController {
-        InputController {
-            key_code_map,
-            mouse_code_map,
-            current_state: InputState::new(),
-            previous_state: InputState::new(),
+    pub fn bind(&mut self, name: impl Into<String>, button: impl Into<Button>) {
+        self.buttons
+            .insert(name.into(), (button.into(), Binding::default()));
+    }
+
+    pub fn handle_event(&mut self, event: &WindowEvent) {
+        self.handler.window_updates(event);
+        // Only the sampled state is exposed to components.
+        while self.handler.pop_event().is_some() {}
+    }
+
+    pub fn update_input_state(&mut self) {
+        for (button, state) in self.buttons.values_mut() {
+            state.previous = state.current;
+            state.current = self.handler.is_button_down(*button, None);
         }
     }
 
-    // Input Control Methods
-    pub fn is_key_held(&self, key_name: String) -> bool {
-        return self
-            .current_state
-            .get_input_status_for_key(key_name.clone())
-            == InputStatus::PRESSED
-            && self
-                .previous_state
-                .get_input_status_for_key(key_name.clone())
-                == InputStatus::PRESSED;
+    pub fn is_key_held(&self, name: &str) -> bool {
+        self.buttons
+            .get(name)
+            .is_some_and(|(_, b)| b.current && b.previous)
     }
 
-    pub fn is_key_pressed(&self, key_name: String) -> bool {
-        return self
-            .current_state
-            .get_input_status_for_key(key_name.clone())
-            == InputStatus::PRESSED
-            && self
-                .previous_state
-                .get_input_status_for_key(key_name.clone())
-                == InputStatus::NONE;
+    pub fn is_key_pressed(&self, name: &str) -> bool {
+        self.buttons
+            .get(name)
+            .is_some_and(|(_, b)| b.current && !b.previous)
     }
 
-    pub fn is_key_release(&self, key_name: String) -> bool {
-        return self
-            .current_state
-            .get_input_status_for_key(key_name.clone())
-            == InputStatus::NONE
-            && self
-                .previous_state
-                .get_input_status_for_key(key_name.clone())
-                == InputStatus::PRESSED;
+    pub fn is_key_release(&self, name: &str) -> bool {
+        self.buttons
+            .get(name)
+            .is_some_and(|(_, b)| !b.current && b.previous)
     }
 
-    // Mouse Position Methods
     pub fn get_current_mouse_position(&self) -> Vec2f {
-        return self.current_state.get_mouse_position();
-    }
-
-    // Lifecycle Methods
-    pub fn update_input_state(&mut self) {
-        self.previous_state = self.current_state.clone();
-        self.current_state = InputState::new();
-        self.current_state
-            .update_with_map(&self.key_code_map, &self.mouse_code_map)
+        let (x, y) = self.handler.physical_mouse_position().unwrap_or_default();
+        Vec2f::new(x as f32, y as f32)
     }
 }
 
 pub fn build_input_manager() -> InputController {
-    InputController::new(KeyMap::new(), MouseMap::new())
+    InputController {
+        handler: InputHandler::new(Bindings::new(), Duration::from_millis(250)),
+        buttons: HashMap::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ascending_graphics::winit::event::{DeviceId, ElementState, MouseButton};
+
+    #[test]
+    fn keyboard_state_and_window_coordinates() {
+        use ascending_input::{Key, Location, PhysicalPosition};
+        let mut input = build_input_manager();
+        input.bind("left", Key::Character('a'));
+        input
+            .handler
+            .keys
+            .insert(Key::Character('a'), Location::Standard);
+        input.handle_event(&WindowEvent::CursorMoved {
+            device_id: DeviceId::dummy(),
+            position: PhysicalPosition::new(12.5, 30.0),
+        });
+        input.update_input_state();
+        assert!(input.is_key_pressed("left"));
+        let cursor = input.get_current_mouse_position();
+        assert_eq!((cursor.x, cursor.y), (12.5, 30.0));
+        input.handler.keys.clear();
+        input.update_input_state();
+        assert!(input.is_key_release("left"));
+    }
+
+    #[test]
+    fn mouse_transitions_and_focus_loss() {
+        let mut input = build_input_manager();
+        input.bind("fire", MouseButton::Left);
+        input.handle_event(&WindowEvent::MouseInput {
+            device_id: DeviceId::dummy(),
+            state: ElementState::Pressed,
+            button: MouseButton::Left,
+        });
+        input.update_input_state();
+        assert!(input.is_key_pressed("fire"));
+        assert!(!input.is_key_held("fire"));
+        input.update_input_state();
+        assert!(input.is_key_held("fire"));
+        input.handle_event(&WindowEvent::Focused(false));
+        input.update_input_state();
+        assert!(input.is_key_release("fire"));
+        input.update_input_state();
+        assert!(!input.is_key_release("fire"));
+        assert!(!input.is_key_pressed("missing"));
+    }
 }

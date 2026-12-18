@@ -20,7 +20,6 @@ impl StaticGraphicsComponent {
 
 impl component::BaseComponent for StaticGraphicsComponent {
     // Lifecycle Functions
-    fn on_create(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
     fn on_load(&self, api: &mut InsanityAPI, parent_object: &GameObject) {
         let data = StaticGraphicsData::new(
             self.texture_key.clone(),
@@ -29,11 +28,6 @@ impl component::BaseComponent for StaticGraphicsComponent {
         );
         api.graphics_manager().add_new_static_object(Box::new(data));
     }
-    fn on_unload(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
-
-    // Update Functions
-    fn on_update(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
-    fn on_late_update(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
 }
 
 struct StaticGraphicsData {

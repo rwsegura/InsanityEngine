@@ -1,83 +1,57 @@
-use crate::graphics::controller::GraphicsData;
-use crate::graphics::Drawable;
-use sfml::graphics::{IntRect, RenderTarget, Sprite, Texture, Transformable};
-use sfml::system::Vector2f;
-use std::borrow::Borrow;
+use super::Drawable;
+use crate::utils::{Rect, Transform};
+use ascending_graphics::{AtlasSet, GpuRenderer, Image, Vec2, Vec3, Vec4, image};
 
-struct StaticTransform {
-    position: Vector2f,
-    rotation: Vector2f,
-    scale: Vector2f,
-    texture_rect: IntRect,
+fn geometry(frame: Rect, transform: Transform) -> (Vec3, Vec2, Vec4) {
+    let uv = Vec4::new(
+        frame.x as f32,
+        frame.y as f32,
+        frame.width as f32,
+        frame.height as f32,
+    );
+    let size = Vec2::new(uv.z * transform.scale.x, uv.w * transform.scale.y);
+    // Ascending anchors images at their lower left with Y increasing upward.
+    let position = Vec3::new(transform.position.x, -transform.position.y - size.y, 0.);
+    (position, size, uv)
 }
 
-pub struct StaticGraphicsData {
-    texture_key: String,
-    transforms: Vec<StaticTransform>,
-}
-
-impl StaticGraphicsData {
-    pub fn new(texture_key: String) -> StaticGraphicsData {
-        StaticGraphicsData {
-            texture_key,
-            transforms: vec![],
+pub fn upload(
+    drawable: &dyn Drawable,
+    gpu: &mut GpuRenderer,
+    atlas: &mut AtlasSet,
+) -> Option<Image> {
+    let path = drawable.texture_key();
+    let texture = atlas.lookup(&path).or_else(|| {
+        let pixels = image::open(&path)
+            .map_err(|e| eprintln!("Cannot load {path}: {e}"))
+            .ok()?
+            .into_rgba8();
+        let id = atlas.upload(&path, &pixels, pixels.width(), pixels.height(), 0, gpu);
+        if id.is_none() {
+            eprintln!("Cannot fit {path} in the texture atlas");
         }
-    }
+        id
+    })?;
+    let (position, size, uv) = geometry(drawable.texture_frame(), drawable.transform());
+    Some(Image::new(Some(texture), gpu, position, size, uv, 0))
+}
 
-    pub fn add_new_drawable(&mut self, drawable: &dyn Drawable) {
-        let transform = drawable.transform();
-        let texture_frame = drawable.texture_frame();
-
-        let position = Vector2f::new(transform.position.x, transform.position.y);
-        let rotation = Vector2f::new(transform.rotation.x, transform.rotation.y);
-        let scale = Vector2f::new(transform.scale.x, transform.scale.y);
-
-        let texture_rect = IntRect::new(
-            texture_frame.x as i32,
-            texture_frame.y as i32,
-            texture_frame.width as i32,
-            texture_frame.height as i32,
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::utils::Vec2f;
+    #[test]
+    fn scales_geometry_without_scaling_source_frame() {
+        let (position, size, uv) = geometry(
+            Rect::new(40, 5, 40, 20),
+            Transform::new(
+                Vec2f::new(100., 80.),
+                Vec2f::new(0., 0.),
+                Vec2f::new(2., 3.),
+            ),
         );
-
-        let static_transform = StaticTransform {
-            position,
-            rotation,
-            scale,
-            texture_rect,
-        };
-        self.transforms.push(static_transform)
+        assert_eq!(position, Vec3::new(100., -140., 0.));
+        assert_eq!(size, Vec2::new(80., 60.));
+        assert_eq!(uv, Vec4::new(40., 5., 40., 20.));
     }
-}
-
-impl GraphicsData for StaticGraphicsData {
-    fn render(&self, render_target: &mut dyn RenderTarget) {
-        let texture_result = Texture::from_file(&*self.texture_key);
-
-        let mut texture = Texture::new().unwrap();
-        if texture_result.is_ok() {
-            texture = texture_result.unwrap();
-        }
-
-        for transform in &self.transforms {
-            let mut sprite = Sprite::with_texture(&*texture);
-            sprite.set_texture_rect(transform.texture_rect);
-            sprite.set_position(transform.position);
-            sprite.set_scale(transform.scale);
-
-            render_target.draw(&sprite)
-        }
-    }
-}
-
-pub fn build_static_graphics_data(
-    texture_key: String,
-    drawable_list: &Vec<Box<dyn Drawable>>,
-) -> Box<dyn GraphicsData> {
-    let mut static_graphics_data = StaticGraphicsData::new(texture_key);
-
-    for drawable in drawable_list {
-        static_graphics_data.add_new_drawable(drawable.borrow());
-    }
-
-    return Box::new(static_graphics_data);
 }

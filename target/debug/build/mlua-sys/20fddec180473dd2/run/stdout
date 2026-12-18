@@ -1,5 +1,0 @@
-cargo:rerun-if-changed=build
-cargo:rustc-link-search=native=/home/rednave/code/instanity_engine/target/debug/build/mlua-sys/20fddec180473dd2/out/lua-build/lib
-cargo:rustc-link-lib=static=lua5.4
-cargo:include=/home/rednave/code/instanity_engine/target/debug/build/mlua-sys/20fddec180473dd2/out/lua-build/include
-cargo:lib=/home/rednave/code/instanity_engine/target/debug/build/mlua-sys/20fddec180473dd2/out/lua-build/lib

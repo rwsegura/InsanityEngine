@@ -2,14 +2,28 @@ use crate::engine::InsanityAPI;
 use crate::entities::object::GameObject;
 
 pub trait BaseComponent {
-    // Lifecycle Functions
-    fn on_create(&self, api: &mut InsanityAPI, parent_object: &GameObject);
-    fn on_load(&self, api: &mut InsanityAPI, parent_object: &GameObject);
-    fn on_unload(&self, api: &mut InsanityAPI, parent_object: &GameObject);
+    fn on_create(&self, _api: &mut InsanityAPI, _parent_object: &GameObject) {}
+    fn on_load(&self, _api: &mut InsanityAPI, _parent_object: &GameObject) {}
+    fn on_unload(&self, _api: &mut InsanityAPI, _parent_object: &GameObject) {}
 
-    // Update Functions
-    fn on_update(&self, api: &mut InsanityAPI, parent_object: &GameObject);
-    fn on_late_update(&self, api: &mut InsanityAPI, parent_object: &GameObject);
+    /// Runs once per simulation step, before the frame updates.
+    fn fixed_update(
+        &self,
+        _api: &mut InsanityAPI,
+        _parent_object: &GameObject,
+        _delta_seconds: f32,
+    ) {
+    }
+    /// Runs once per rendered frame with elapsed time in seconds.
+    fn on_update(&self, _api: &mut InsanityAPI, _parent_object: &GameObject, _delta_seconds: f32) {}
+    /// Runs after all objects have updated, with the same frame delta.
+    fn on_late_update(
+        &self,
+        _api: &mut InsanityAPI,
+        _parent_object: &GameObject,
+        _delta_seconds: f32,
+    ) {
+    }
 }
 
 pub struct NullComponent {}
@@ -20,13 +34,4 @@ impl NullComponent {
     }
 }
 
-impl BaseComponent for NullComponent {
-    // Lifecycle Functions
-    fn on_create(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
-    fn on_load(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
-    fn on_unload(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
-
-    // Update Functions
-    fn on_update(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
-    fn on_late_update(&self, api: &mut InsanityAPI, parent_object: &GameObject) {}
-}
+impl BaseComponent for NullComponent {}

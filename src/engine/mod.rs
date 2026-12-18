@@ -1,9 +1,16 @@
-use sfml::graphics::RenderWindow;
-use sfml::window::{ContextSettings, Style};
-
+mod timing;
 use crate::entities::scene::GameScene;
-use crate::graphics::{build_drawable_graphics_manager, DrawableGraphicsManager};
-use crate::input::{build_input_manager, InputController};
+use crate::graphics::GraphicsController;
+use crate::graphics::{DrawableGraphicsManager, build_drawable_graphics_manager};
+use crate::input::{InputController, build_input_manager};
+use ascending_graphics::winit::{
+    application::ApplicationHandler,
+    event::WindowEvent,
+    event_loop::{ActiveEventLoop, EventLoop},
+    window::WindowId,
+};
+use std::time::Instant;
+use timing::{FIXED_DELTA_SECONDS, FrameClock};
 
 pub struct InsanityAPI {
     drawable_graphics_manager: DrawableGraphicsManager,
@@ -11,6 +18,10 @@ pub struct InsanityAPI {
 }
 
 impl InsanityAPI {
+    pub fn input_manager(&mut self) -> &mut InputController {
+        &mut self.input_manager
+    }
+
     pub fn graphics_manager(&mut self) -> &mut DrawableGraphicsManager {
         &mut self.drawable_graphics_manager
     }
@@ -19,6 +30,8 @@ impl InsanityAPI {
 pub struct InsanityEngine {
     insanity_api: InsanityAPI,
     current_scene: Option<GameScene>,
+    graphics: Option<GraphicsController>,
+    clock: FrameClock,
 }
 
 impl InsanityEngine {
@@ -32,6 +45,8 @@ impl InsanityEngine {
                 input_manager,
             },
             current_scene: None,
+            graphics: None,
+            clock: FrameClock::default(),
         }
     }
 
@@ -47,50 +62,58 @@ impl InsanityEngine {
             .as_mut()
             .unwrap()
             .on_begin_scene(&mut self.insanity_api);
-        return;
+        self.clock = FrameClock::default();
     }
 
     pub fn run_engine(&mut self) {
-        while self
-            .insanity_api
-            .drawable_graphics_manager
-            .is_window_active()
-        {
-            self.update_controllers();
-            self.current_scene
-                .as_ref()
-                .unwrap()
-                .on_update_scene(&mut self.insanity_api);
+        EventLoop::new()
+            .expect("create event loop")
+            .run_app(self)
+            .expect("run event loop");
+    }
+}
+
+impl ApplicationHandler for InsanityEngine {
+    fn resumed(&mut self, events: &ActiveEventLoop) {
+        if self.graphics.is_none() {
+            self.graphics = Some(GraphicsController::new(events));
         }
     }
 
-    fn update_controllers(&mut self) {
-        self.insanity_api
-            .drawable_graphics_manager
-            .render_drawable_objects();
-        self.insanity_api.input_manager.update_input_state();
+    fn suspended(&mut self, _: &ActiveEventLoop) {
+        self.graphics = None;
+        self.clock = FrameClock::default();
+    }
+
+    fn window_event(&mut self, events: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        let Some(graphics) = &mut self.graphics else {
+            return;
+        };
+        if id != graphics.window().id() {
+            return;
+        }
+        if matches!(event, WindowEvent::CloseRequested | WindowEvent::Destroyed) {
+            events.exit();
+            return;
+        }
+        self.insanity_api.input_manager.handle_event(&event);
+        if matches!(event, WindowEvent::Resized(size) if size.width == 0 || size.height == 0) {
+            self.clock = FrameClock::default();
+        }
+        if graphics.begin_frame(&event) {
+            let (delta_seconds, steps) = self.clock.tick(Instant::now());
+            self.insanity_api.input_manager.update_input_state();
+            if let Some(scene) = &self.current_scene {
+                for _ in 0..steps {
+                    scene.fixed_update(&mut self.insanity_api, FIXED_DELTA_SECONDS);
+                }
+                scene.on_update_scene(&mut self.insanity_api, delta_seconds);
+            }
+            graphics.render(&self.insanity_api.drawable_graphics_manager);
+        }
     }
 }
 
 pub fn build_insanity_engine() -> InsanityEngine {
-    let ctx_sett = ContextSettings {
-        depth_bits: 24,
-        srgb_capable: false,
-        ..Default::default()
-    };
-
-    let mut window = RenderWindow::new(
-        (800, 600),
-        "Insanity Engine Rust",
-        Style::default(),
-        &ctx_sett,
-    )
-    .expect("REASON");
-    window.set_vertical_sync_enabled(true);
-
-    let drawable_graphics_manager = build_drawable_graphics_manager(window);
-
-    let input_manager = build_input_manager();
-
-    InsanityEngine::new(drawable_graphics_manager, input_manager)
+    InsanityEngine::new(build_drawable_graphics_manager(), build_input_manager())
 }
