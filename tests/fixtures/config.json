@@ -1,0 +1,6 @@
+{
+  "title": "Test window",
+  "resolution": { "width": 720, "height": 480 },
+  "initial_scene": "nested.json",
+  "mouse": { "Use": "Right" }
+}

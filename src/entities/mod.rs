@@ -4,12 +4,15 @@ pub mod scene;
 mod script_component;
 mod static_graphic_component;
 
+#[cfg(test)]
+pub(crate) use {component::BaseComponent, object::GameObject};
+
 use crate::engine::InsanityEngine;
 use crate::entities::script_component::ScriptComponent;
 use crate::entities::static_graphic_component::StaticGraphicsComponent;
 use crate::utils::{Rect, Transform};
 use serde::{Deserialize, Serialize};
-use std::fs::File;
+use std::{fs::File, path::Path};
 
 #[derive(Serialize, Deserialize)]
 struct GameObjectData {
@@ -25,13 +28,10 @@ struct GameSceneData {
     game_objects: Vec<GameObjectData>,
 }
 
-pub fn build_game_scene(scene_file_path: &str, api: &InsanityEngine) -> scene::GameScene {
-    let json_file = match File::open(scene_file_path) {
-        Ok(file) => file,
-        Err(why) => panic!("couldn't open: {}", why),
-    };
-
-    let scene_data: GameSceneData = serde_json::from_reader(json_file).unwrap();
+pub fn build_game_scene(path: &Path, api: &InsanityEngine) -> Result<scene::GameScene, String> {
+    let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let scene_data: GameSceneData =
+        serde_json::from_reader(file).map_err(|e| format!("{}: {e}", path.display()))?;
 
     let mut scene = scene::GameScene::new(scene_data.name);
     for game_object in &scene_data.game_objects {
@@ -39,7 +39,7 @@ pub fn build_game_scene(scene_file_path: &str, api: &InsanityEngine) -> scene::G
         scene.add_game_object(new_object);
     }
 
-    return scene;
+    Ok(scene)
 }
 
 fn build_game_object(

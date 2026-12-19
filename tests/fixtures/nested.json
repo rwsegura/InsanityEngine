@@ -1,0 +1,32 @@
+{
+  "name": "Nested sprites",
+  "game_objects": [
+    {
+      "name": "Parent",
+      "transform": {
+        "position": { "x": 20, "y": 30 },
+        "rotation": 0,
+        "scale": { "x": 1, "y": 1 }
+      },
+      "components": [
+        { "type": "StaticGraphicsComponent", "texture": "parent.png", "rectX": 0, "rectY": 0, "rectW": 8, "rectH": 8 },
+        { "type": "UnknownComponent" }
+      ],
+      "children": [
+        {
+          "name": "Child",
+          "transform": {
+            "position": { "x": -3, "y": 5 },
+            "rotation": -45,
+            "scale": { "x": 2, "y": 0.5 }
+          },
+          "components": [
+            { "type": "PythonComponent", "file": "unused.py" },
+            { "type": "StaticGraphicsComponent", "texture": "child.png", "rectX": 4, "rectY": 6, "rectW": 16, "rectH": 24 }
+          ],
+          "children": []
+        }
+      ]
+    }
+  ]
+}

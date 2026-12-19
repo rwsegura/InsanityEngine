@@ -1,10 +1,16 @@
 use super::{DrawableGraphicsManager, static_graphics};
+use crate::utils::config::WindowConfig;
 use ascending_graphics::{
     AdapterOptions, AsBufferPass, AtlasSet, EnabledPipelines, GpuRenderer, Image, ImageRenderer,
     InstanceExt, RenderImage, SetBuffers, System,
     camera::{Projection, controls::FlatControls},
     wgpu,
-    winit::{dpi::PhysicalSize, event::WindowEvent, event_loop::ActiveEventLoop, window::Window},
+    winit::{
+        dpi::PhysicalSize,
+        event::WindowEvent,
+        event_loop::ActiveEventLoop,
+        window::{Window, WindowAttributes},
+    },
 };
 use std::sync::Arc;
 
@@ -17,11 +23,26 @@ pub struct GraphicsController {
     batch: ImageRenderer,
 }
 
+fn window_setup(config: &WindowConfig) -> (WindowAttributes, Projection) {
+    let width = config.resolution.width.get();
+    let height = config.resolution.height.get();
+    let attributes = Window::default_attributes()
+        .with_title(&config.title)
+        .with_inner_size(PhysicalSize::new(width, height));
+    let projection = Projection::Orthographic {
+        left: 0.,
+        right: width as f32,
+        bottom: -(height as f32),
+        top: 0.,
+        near: -1.,
+        far: 1.,
+    };
+    (attributes, projection)
+}
+
 impl GraphicsController {
-    pub fn new(events: &ActiveEventLoop) -> Self {
-        let attributes = Window::default_attributes()
-            .with_title("Insanity Engine Rust")
-            .with_inner_size(PhysicalSize::new(800, 600));
+    pub fn new(events: &ActiveEventLoop, config: &WindowConfig) -> Self {
+        let (attributes, projection) = window_setup(config);
         let window = Arc::new(
             events
                 .create_window(attributes)
@@ -51,14 +72,7 @@ impl GraphicsController {
         let size = gpu.size();
         let system = System::new(
             &mut gpu,
-            Projection::Orthographic {
-                left: 0.,
-                right: 800.,
-                bottom: -600.,
-                top: 0.,
-                near: -1.,
-                far: 1.,
-            },
+            projection,
             FlatControls::new(Default::default()),
             [size.width, size.height],
         );
@@ -148,5 +162,31 @@ impl GraphicsController {
         gpu.queue().submit([encoder.finish()]);
         gpu.present().expect("present frame");
         gpu.window().request_redraw();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn window_and_camera_use_the_same_pixel_dimensions() {
+        let config: WindowConfig =
+            serde_json::from_str(r#"{"title":"Wide","resolution":{"width":1280,"height":720}}"#)
+                .unwrap();
+        let (window, projection) = window_setup(&config);
+        assert_eq!(window.title, "Wide");
+        assert_eq!(window.inner_size, Some(PhysicalSize::new(1280, 720).into()));
+        let Projection::Orthographic {
+            left,
+            right,
+            bottom,
+            top,
+            ..
+        } = projection
+        else {
+            panic!("expected an orthographic camera");
+        };
+        assert_eq!((left, top, right, bottom), (0., 0., 1280., -720.));
     }
 }

@@ -16,6 +16,11 @@ pub struct DrawableGraphicsManager {
 }
 
 impl DrawableGraphicsManager {
+    #[cfg(test)]
+    pub(crate) fn drawables(&self) -> &[Box<dyn Drawable>] {
+        &self.objects
+    }
+
     pub fn add_new_static_object(&mut self, drawable: Box<dyn Drawable>) {
         self.objects.push(drawable);
     }

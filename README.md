@@ -4,7 +4,7 @@ Insanity Engine is a 2D game engine written in Rust using [ascending_graphics](h
 
 ## Current state
 
-The engine is an early prototype. The included demo loads a scene from JSON, draws static sprites in an 800 × 600 window, and tracks keyboard and mouse input. Game objects have transforms, components, and children.
+The engine is an early prototype. The included demo loads a scene from JSON, draws static sprites in a 400 × 400 window, and tracks keyboard and mouse input. Game objects have transforms, components, and children.
 
 The sample scene includes a `PythonComponent` entry. Script execution is still a placeholder, so the demo doesn't require Python.
 
@@ -18,7 +18,23 @@ From the repository root, run the demo in a graphical desktop session:
 cargo run --locked
 ```
 
-The engine resolves scene and texture paths from the working directory. If an asset fails to load, check that you're running from the directory containing `Cargo.toml` and `resources/`.
+## Configure startup
+
+Edit [resources/config.json](resources/config.json) and restart the engine. For example, this configuration opens a widescreen window and lets either Space or the left mouse button trigger `Jump`.
+
+```json
+{
+  "title": "My Game",
+  "initial_scene": "testscene.json",
+  "resolution": { "width": 960, "height": 540 },
+  "keyboard": { "Forward": "W", "Jump": "Space", "Pause": "Escape" },
+  "mouse": { "Jump": "Left", "Aim": "Right" }
+}
+```
+
+- `initial_scene` resolves relative to the directory containing the config file. Use `levels/intro.json` for `resources/levels/intro.json`. Texture paths still resolve from the working directory.
+- `width` and `height` are positive integers in physical pixels. They also set the camera's initial dimensions.
+- `keyboard` and `mouse` are optional maps from case-sensitive action labels to buttons. Use single characters such as `W` or `1`, or named keys such as `Space`, `ArrowUp`, `Enter` and `Escape`. Mouse buttons include `Left`, `Right`, `Middle`, `Back` and `Forward`.
 
 ## Change the scene
 
@@ -42,13 +58,16 @@ Each hook receives `&self`, `&mut InsanityAPI`, `&GameObject`, and `delta_second
 
 ## Bind input
 
-In a component’s `on_load`, call `api.input_manager().bind("left", ascending_input::Key::Character('a'))` or bind a mouse button such as `ascending_input::MouseButton::Left`. In `on_update`, query `is_key_pressed("left")` for the first frame, `is_key_held("left")` for subsequent frames, and `is_key_release("left")` for the release frame. Mouse coordinates are physical pixels relative to the window’s top-left corner.
+The engine binds configured actions before component `on_load` hooks run. In `on_update`, query `api.input_manager().is_key_pressed("Forward")` for the first frame, `is_key_held("Forward")` for subsequent frames and `is_key_release("Forward")` when the last bound button is released. The same methods work for mouse actions. Mouse coordinates are physical pixels relative to the window’s top-left corner.
+
+Components can still add or replace a binding with `api.input_manager().bind("Forward", ascending_input::Key::Character('w'))`.
 
 ## Explore the code
 
 | Location | Responsibility |
 | --- | --- |
-| [src/main.rs](src/main.rs) | Selects the startup scene and starts the engine |
+| [src/main.rs](src/main.rs) | Loads the project configuration and starts the engine |
+| [src/utils/config.rs](src/utils/config.rs) | Reads window settings, initial scene path and input maps |
 | [src/engine](src/engine) | Creates the window, switches scenes, and runs the main loop |
 | [src/entities](src/entities) | Loads scenes and defines game objects and component lifecycle hooks |
 | [src/graphics](src/graphics) | Caches textures in an atlas and batches static sprites |

@@ -2,7 +2,8 @@ mod timing;
 use crate::entities::scene::GameScene;
 use crate::graphics::GraphicsController;
 use crate::graphics::{DrawableGraphicsManager, build_drawable_graphics_manager};
-use crate::input::{InputController, build_input_manager};
+use crate::input::{InputConfig, InputController, build_input_manager};
+use crate::utils::config::WindowConfig;
 use ascending_graphics::winit::{
     application::ApplicationHandler,
     event::WindowEvent,
@@ -30,12 +31,14 @@ impl InsanityAPI {
 pub struct InsanityEngine {
     insanity_api: InsanityAPI,
     current_scene: Option<GameScene>,
+    window: WindowConfig,
     graphics: Option<GraphicsController>,
     clock: FrameClock,
 }
 
 impl InsanityEngine {
     pub fn new(
+        window: WindowConfig,
         drawable_graphics_manager: DrawableGraphicsManager,
         input_manager: InputController,
     ) -> InsanityEngine {
@@ -45,6 +48,7 @@ impl InsanityEngine {
                 input_manager,
             },
             current_scene: None,
+            window,
             graphics: None,
             clock: FrameClock::default(),
         }
@@ -73,10 +77,26 @@ impl InsanityEngine {
     }
 }
 
+fn update_frame(
+    clock: &mut FrameClock,
+    now: Instant,
+    api: &mut InsanityAPI,
+    scene: Option<&GameScene>,
+) {
+    let (delta_seconds, steps) = clock.tick(now);
+    api.input_manager().update_input_state();
+    if let Some(scene) = scene {
+        for _ in 0..steps {
+            scene.fixed_update(api, FIXED_DELTA_SECONDS);
+        }
+        scene.on_update_scene(api, delta_seconds);
+    }
+}
+
 impl ApplicationHandler for InsanityEngine {
     fn resumed(&mut self, events: &ActiveEventLoop) {
         if self.graphics.is_none() {
-            self.graphics = Some(GraphicsController::new(events));
+            self.graphics = Some(GraphicsController::new(events, &self.window));
         }
     }
 
@@ -101,19 +121,24 @@ impl ApplicationHandler for InsanityEngine {
             self.clock = FrameClock::default();
         }
         if graphics.begin_frame(&event) {
-            let (delta_seconds, steps) = self.clock.tick(Instant::now());
-            self.insanity_api.input_manager.update_input_state();
-            if let Some(scene) = &self.current_scene {
-                for _ in 0..steps {
-                    scene.fixed_update(&mut self.insanity_api, FIXED_DELTA_SECONDS);
-                }
-                scene.on_update_scene(&mut self.insanity_api, delta_seconds);
-            }
+            update_frame(
+                &mut self.clock,
+                Instant::now(),
+                &mut self.insanity_api,
+                self.current_scene.as_ref(),
+            );
             graphics.render(&self.insanity_api.drawable_graphics_manager);
         }
     }
 }
 
-pub fn build_insanity_engine() -> InsanityEngine {
-    InsanityEngine::new(build_drawable_graphics_manager(), build_input_manager())
+pub fn build_insanity_engine(window: WindowConfig, input: InputConfig) -> InsanityEngine {
+    InsanityEngine::new(
+        window,
+        build_drawable_graphics_manager(),
+        build_input_manager(input),
+    )
 }
+
+#[cfg(test)]
+mod tests;

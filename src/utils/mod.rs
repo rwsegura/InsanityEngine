@@ -1,3 +1,5 @@
+pub mod config;
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -63,6 +65,15 @@ impl Rect {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rejects_rotations_that_overflow_a_finite_f32() {
+        let json = r#"{"position":{"x":0,"y":0},"rotation":1e40,"scale":{"x":1,"y":1}}"#;
+        let error = serde_json::from_str::<Transform>(json)
+            .err()
+            .expect("rotation overflow");
+        assert!(error.to_string().contains("rotation must be finite"));
+    }
 
     #[test]
     fn rotation_wraps_and_round_trips_as_a_number() {

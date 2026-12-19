@@ -1,7 +1,7 @@
 {
   "title": "Insanity Engine Test",
   "version": "0.1.5",
-  "initial_scene":  "TestScene.json",
+  "initial_scene": "testscene.json",
 
   "resolution": {
     "width": 400,
