@@ -2,7 +2,7 @@ use super::Drawable;
 use crate::utils::{Rect, Transform};
 use ascending_graphics::{AtlasSet, GpuRenderer, Image, Vec2, Vec3, Vec4, image};
 
-fn geometry(frame: Rect, transform: Transform) -> (Vec3, Vec2, Vec4) {
+fn geometry(frame: Rect, transform: &Transform) -> (Vec3, Vec2, Vec4) {
     let uv = Vec4::new(
         frame.x as f32,
         frame.y as f32,
@@ -32,8 +32,11 @@ pub fn upload(
         }
         id
     })?;
-    let (position, size, uv) = geometry(drawable.texture_frame(), drawable.transform());
-    Some(Image::new(Some(texture), gpu, position, size, uv, 0))
+    let transform = drawable.transform();
+    let (position, size, uv) = geometry(drawable.texture_frame(), &transform);
+    let mut image = Image::new(Some(texture), gpu, position, size, uv, 0);
+    image.set_rotation_angle(transform.rotation);
+    Some(image)
 }
 
 #[cfg(test)]
@@ -44,11 +47,7 @@ mod tests {
     fn scales_geometry_without_scaling_source_frame() {
         let (position, size, uv) = geometry(
             Rect::new(40, 5, 40, 20),
-            Transform::new(
-                Vec2f::new(100., 80.),
-                Vec2f::new(0., 0.),
-                Vec2f::new(2., 3.),
-            ),
+            &Transform::new(Vec2f::new(100., 80.), 0., Vec2f::new(2., 3.)),
         );
         assert_eq!(position, Vec3::new(100., -140., 0.));
         assert_eq!(size, Vec2::new(80., 60.));

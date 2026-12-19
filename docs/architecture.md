@@ -25,7 +25,7 @@ Insanity Engine is a single Rust executable that loads one active scene and runs
 ### What is not in place yet
 
 - **Asset and scene lifetime:** Textures are loaded from disk during rendering, and the static graphics component does not unregister its drawable on unload.
-- **Dynamic rendering:** Sprites use the position and scale captured at load time; sprite rotation is stored but not applied. Parent/child ownership organizes the scene tree but does not compose transforms for drawing.
+- **Dynamic rendering:** Sprites use the position, rotation, and scale captured at load time. Scene files store rotation as a single number in degrees, such as `"rotation": 45.5`. Angles wrap at 360°. Replace old rotation vectors with the desired angle or use `0.0` to preserve the previous unrotated appearance. Parent/child ownership organizes the scene tree but does not compose transforms for drawing.
 - **Gameplay extensions:** Native components are defined by a Rust trait and selected by the built-in scene loader. There is no external component registration API. The script component is a placeholder and does not load or execute script files.
 - **Platform boundary:** Windowing, rendering, and device input are separated by responsibility in the source tree, but there is no swappable platform backend today. Desktop and mobile portability are goals, not verified support.
 
